@@ -218,7 +218,7 @@ private fun SuptoClockApp(onChooseRingtone: () -> Unit) {
             Spacer(Modifier.height(14.dp))
             Button(onClick={
                 if(isPaused){endAt=System.currentTimeMillis()+paused;paused=0;prefs.edit().putLong("timer_end",endAt).remove("timer_remaining").apply();if (!scheduleExact(context,endAt,502,"Supto Clock timer finished") && Build.VERSION.SDK_INT >= 31) context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))}
-                else {val duration=(minutes*60L+seconds)*1000L;if(duration>0){endAt=System.currentTimeMillis()+duration;prefs.edit().putLong("timer_end",endAt).apply();scheduleExact(context,endAt,502,"Supto Clock timer finished")}}
+                else {val duration=(minutes*60L+seconds)*1000L;if(duration>0){endAt=System.currentTimeMillis()+duration;prefs.edit().putLong("timer_end",endAt).apply();if (!scheduleExact(context,endAt,502,"Supto Clock timer finished") && Build.VERSION.SDK_INT >= 31) context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))}}
             },enabled=isPaused || (!running && minutes*60+seconds>0),modifier=Modifier.fillMaxWidth()){Text(if(isPaused)tr("আবার শুরু","Resume",bn) else tr("শুরু করুন","Start timer",bn))}
             OutlinedButton(onClick={
                 if(running){paused=(endAt-System.currentTimeMillis()).coerceAtLeast(0);(context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pending(context,502,"Supto Clock timer finished"));prefs.edit().remove("timer_end").putLong("timer_remaining",paused).apply();endAt=0}
