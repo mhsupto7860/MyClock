@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
     private val ringtonePicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK) {
             val uri = if (Build.VERSION.SDK_INT >=  TIRAMISU) result.data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
-                else @Suppress("DEPRECATION") result.data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+                else result.data?.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
             getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("ringtone", uri?.toString()).apply()
             if (Build.VERSION.SDK_INT >= 26) (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).deleteNotificationChannel("supto_alerts")
         }
