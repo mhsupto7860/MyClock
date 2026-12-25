@@ -85,8 +85,13 @@ private fun pending(context: Context, id: Int, label: String): PendingIntent {
 }
 private fun scheduleExact(context: Context, target: Long, id: Int, label: String): Boolean {
     val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-    if (Build.VERSION.SDK_INT >= 31 && !manager.canScheduleExactAlarms()) return false
-    manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, target, pending(context, id, label))
+    val pi = pending(context, id, label)
+    if (Build.VERSION.SDK_INT >= 31 && !manager.canScheduleExactAlarms()) {
+        // Keep the alarm functional with an inexact fallback until exact-alarm access is granted.
+        manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, target, pi)
+        return false
+    }
+    manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, target, pi)
     return true
 }
 private fun restoreSchedules(context: Context) {
@@ -136,13 +141,14 @@ private fun SuptoClockApp(onChooseRingtone: () -> Unit) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var analog by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { while(true){now=System.currentTimeMillis();delay(1000)} }
-    val date=remember(now,bn){SimpleDateFormat("EEEE, d MMMM yyyy",if(bn)Locale("bn","BD") else Locale.US).format(now)}
+    val displayLocale=if(bn) Locale("bn","BD") else Locale.US
+    val date=remember(now,bn){SimpleDateFormat("EEEE, d MMMM yyyy",displayLocale).format(now)}
     Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
         if(analog) AnalogClock(now) else Box(Modifier.size(260.dp).background(Brush.linearGradient(listOf(Violet,Deep)),CircleShape),contentAlignment=Alignment.Center) {
             Surface(shape=CircleShape,color=Color.White.copy(alpha=.12f),modifier=Modifier.size(236.dp)) {
                 Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-                    Text(SimpleDateFormat("hh:mm:ss",Locale.getDefault()).format(now),fontSize=38.sp,fontWeight=FontWeight.Light,color=Color.White)
-                    Text(SimpleDateFormat("a",Locale.getDefault()).format(now),color=Color.White)
+                    Text(SimpleDateFormat("hh:mm:ss",displayLocale).format(now),fontSize=38.sp,fontWeight=FontWeight.Light,color=Color.White)
+                    Text(SimpleDateFormat("a",displayLocale).format(now),color=Color.White)
                 }
             }
         }
