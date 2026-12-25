@@ -48,7 +48,7 @@ class MainActivity : ComponentActivity() {
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private val ringtonePicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK) {
-            val uri = if (Build.VERSION.SDK_INT >=  TIRAMISU) result.data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
+            val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) result.data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
                 else result.data?.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
             getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("ringtone", uri?.toString()).apply()
             if (Build.VERSION.SDK_INT >= 26) (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).deleteNotificationChannel("supto_alerts")
@@ -160,7 +160,7 @@ private fun SuptoClockApp(onChooseRingtone: () -> Unit) {
         for(i in 0..59){val a=Math.PI*i/30;val outer=Offset(center.x+(r*.94f*cos(a)).toFloat(),center.y+(r*.94f*sin(a)).toFloat());val innerR=if(i%5==0).84f else .91f;val inner=Offset(center.x+(r*innerR*cos(a)).toFloat(),center.y+(r*innerR*sin(a)).toFloat());drawLine(Color.White,inner,outer,if(i%5==0)3.dp.toPx() else 1.dp.toPx())}
         val cal=Calendar.getInstance().apply{timeInMillis=now};val sec=cal.get(Calendar.SECOND);val min=cal.get(Calendar.MINUTE)+sec/60f;val hour=cal.get(Calendar.HOUR)+min/60f
         fun hand(v:Float,div:Float,len:Float,w:Float){val a=Math.PI*(v/div)-Math.PI/2;drawLine(Color.White,center,Offset(center.x+(r*len*cos(a)).toFloat(),center.y+(r*len*sin(a)).toFloat()),w,StrokeCap.Round)}
-        hand(hour,6f,.48f,6.dp.toPx());hand(min,30f,.7f,4.dp.toPx());hand(sec,30f,.78f,2.dp.toPx());drawCircle(Color.White,5.dp.toPx(),center)
+        hand(hour,6f,.48f,6.dp.toPx());hand(min,30f,.7f,4.dp.toPx());hand(sec.toFloat(),30f,.78f,2.dp.toPx());drawCircle(Color.White,5.dp.toPx(),center)
     }
 }
 
