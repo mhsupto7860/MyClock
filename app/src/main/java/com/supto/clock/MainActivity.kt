@@ -85,10 +85,7 @@ private fun pending(context: Context, id: Int, label: String): PendingIntent {
 }
 private fun scheduleExact(context: Context, target: Long, id: Int, label: String): Boolean {
     val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-    if (Build.VERSION.SDK_INT >= 31 && !manager.canScheduleExactAlarms()) {
-        context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        return false
-    }
+    if (Build.VERSION.SDK_INT >= 31 && !manager.canScheduleExactAlarms()) return false
     manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, target, pending(context, id, label))
     return true
 }
@@ -180,7 +177,7 @@ private fun SuptoClockApp(onChooseRingtone: () -> Unit) {
                 val target=Calendar.getInstance().apply{set(Calendar.HOUR_OF_DAY,h);set(Calendar.MINUTE,m);set(Calendar.SECOND,0);set(Calendar.MILLISECOND,0);if(timeInMillis<=System.currentTimeMillis())add(Calendar.DAY_OF_YEAR,1)}.timeInMillis
                 val id=(System.currentTimeMillis()%1000000).toInt()+1000
                 val a=alarms(prefs);a.add(JSONObject().put("id",id).put("at",target));saveAlarms(prefs,a)
-                scheduleExact(context,target,id,"Supto Clock alarm");refresh++
+                if (!scheduleExact(context,target,id,"Supto Clock alarm") && Build.VERSION.SDK_INT >= 31) context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));refresh++
             },cal.get(Calendar.HOUR_OF_DAY),cal.get(Calendar.MINUTE),false).show()
         },modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(16.dp)){Icon(Icons.Default.AddAlarm,null);Spacer(Modifier.width(8.dp));Text(tr("নতুন অ্যালার্ম","Add alarm",bn))}
         Spacer(Modifier.height(10.dp))
@@ -214,7 +211,7 @@ private fun SuptoClockApp(onChooseRingtone: () -> Unit) {
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly){Adjust(tr("মিনিট","MIN",bn),minutes,{minutes=it.coerceIn(0,99)});Adjust(tr("সেকেন্ড","SEC",bn),seconds,{seconds=it.coerceIn(0,59)})}
             Spacer(Modifier.height(14.dp))
             Button(onClick={
-                if(isPaused){endAt=System.currentTimeMillis()+paused;paused=0;prefs.edit().putLong("timer_end",endAt).remove("timer_remaining").apply();scheduleExact(context,endAt,502,"Supto Clock timer finished")}
+                if(isPaused){endAt=System.currentTimeMillis()+paused;paused=0;prefs.edit().putLong("timer_end",endAt).remove("timer_remaining").apply();if (!scheduleExact(context,endAt,502,"Supto Clock timer finished") && Build.VERSION.SDK_INT >= 31) context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))}
                 else {val duration=(minutes*60L+seconds)*1000L;if(duration>0){endAt=System.currentTimeMillis()+duration;prefs.edit().putLong("timer_end",endAt).apply();scheduleExact(context,endAt,502,"Supto Clock timer finished")}}
             },enabled=isPaused || (!running && minutes*60+seconds>0),modifier=Modifier.fillMaxWidth()){Text(if(isPaused)tr("আবার শুরু","Resume",bn) else tr("শুরু করুন","Start timer",bn))}
             OutlinedButton(onClick={
