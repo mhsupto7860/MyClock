@@ -15,10 +15,13 @@ class BootReceiver : BroadcastReceiver() {
         val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         fun schedule(id: Int, at: Long, label: String) {
             if (at <= System.currentTimeMillis()) return
-            if (Build.VERSION.SDK_INT >= 31 && !manager.canScheduleExactAlarms()) return
             val alarm = Intent(context, AlarmReceiver::class.java).putExtra("kind", id).putExtra("label", label)
             val pi = PendingIntent.getBroadcast(context, id, alarm, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            if (Build.VERSION.SDK_INT >= 31 && !manager.canScheduleExactAlarms()) {
+                manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            } else {
+                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            }
         }
         try {
             val all = JSONArray(prefs.getString("alarms", "[]"))
