@@ -26,7 +26,11 @@ class AlarmReceiver : BroadcastReceiver() {
                 .putExtra("kind", id).putExtra("label", "Supto Clock snoozed alarm"),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, target, pi)
+            if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, target, pi)
+            } else {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, target, pi)
+            }
             try { NotificationManagerCompat.from(context).cancel(id) } catch (_: Exception) { }
             return
         }
