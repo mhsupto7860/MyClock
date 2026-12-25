@@ -1,0 +1,1 @@
+# Supto Clock ProGuard rules
