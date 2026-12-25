@@ -6,6 +6,7 @@ import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -230,10 +231,10 @@ private fun SuptoClockApp(onChooseRingtone: () -> Unit) {
 @Composable private fun Adjust(label:String,v:Int,change:(Int)->Unit){Column(horizontalAlignment=Alignment.CenterHorizontally){Text(label,fontSize=11.sp);Row(verticalAlignment=Alignment.CenterVertically){TextButton(onClick={change(v-1)}){Text("−",fontSize=24.sp)};Text(v.toString().padStart(2,'0'),fontSize=24.sp,fontWeight=FontWeight.SemiBold);TextButton(onClick={change(v+1)}){Text("+",fontSize=24.sp)}}}}
 @Composable private fun StopwatchScreen(bn:Boolean) {
     var elapsed by remember{mutableLongStateOf(0L)};var running by remember{mutableStateOf(false)};var started by remember{mutableLongStateOf(0L)};var laps by remember{mutableStateOf(listOf<Long>())}
-    LaunchedEffect(running){while(running){elapsed=System.currentTimeMillis()-started;delay(40)}}
+    LaunchedEffect(running){while(running){elapsed=SystemClock.elapsedRealtime()-started;delay(40)}}
     Column(Modifier.fillMaxSize().padding(top=28.dp),horizontalAlignment=Alignment.CenterHorizontally){Text(tr("স্টপওয়াচ","Stopwatch",bn),style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold);Spacer(Modifier.height(28.dp))
         Panel {Text(String.format(Locale.getDefault(),"%02d:%02d.%02d",elapsed/60000,(elapsed/1000)%60,(elapsed%1000)/10),fontSize=46.sp,fontWeight=FontWeight.Light,color=Violet,modifier=Modifier.align(Alignment.CenterHorizontally));Spacer(Modifier.height(18.dp))
-            Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){Button(onClick={if(running)running=false else{started=System.currentTimeMillis()-elapsed;running=true}},modifier=Modifier.weight(1f)){Text(if(running)tr("থামান","Pause",bn) else tr("শুরু","Start",bn))};OutlinedButton(onClick={if(running)laps=laps+elapsed},modifier=Modifier.weight(1f)){Text(tr("ল্যাপ","Lap",bn))};OutlinedButton(onClick={running=false;elapsed=0;laps=emptyList()},modifier=Modifier.weight(1f)){Text(tr("রিসেট","Reset",bn))}}
+            Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){Button(onClick={if(running)running=false else{started=SystemClock.elapsedRealtime()-elapsed;running=true}},modifier=Modifier.weight(1f)){Text(if(running)tr("থামান","Pause",bn) else tr("শুরু","Start",bn))};OutlinedButton(onClick={if(running)laps=laps+elapsed},modifier=Modifier.weight(1f)){Text(tr("ল্যাপ","Lap",bn))};OutlinedButton(onClick={running=false;elapsed=0;laps=emptyList()},modifier=Modifier.weight(1f)){Text(tr("রিসেট","Reset",bn))}}
         };LazyColumn{items(laps.size){i->Text("${tr("ল্যাপ","Lap",bn)} ${i+1}     "+String.format(Locale.getDefault(),"%02d:%02d.%02d",laps[i]/60000,(laps[i]/1000)%60,(laps[i]%1000)/10),modifier=Modifier.fillMaxWidth().padding(10.dp))}}
     }
 }
